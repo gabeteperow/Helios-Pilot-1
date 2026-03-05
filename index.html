@@ -235,10 +235,15 @@
                         <textarea id="reasons" name="reasons" placeholder="1. &#10;2. " required></textarea>
                     </div>
                     
+                    <div class="form-group">
+                        <label for="meetingsLink">Book a prep call with Helios (link) *</label>
+                        <input type="url" id="meetingsLink" name="meetingsLink" placeholder="https://calendly.com/your-link" required>
+                    </div>
+                    
                     <button type="submit">Submit Request</button>
                     
-                    <a href="https://calendly.com/YOUR-HELIOS-LINK" class="calendly-link" target="_blank" id="calendlyLink" style="display:none;">
-                        📅 Book Prep Call with Helios →
+                    <a href="#" class="calendly-link" target="_blank" rel="noopener" id="calendlyLink" style="display:none;">
+                        📅 Book a prep call with Helios →
                     </a>
                 </form>
             </div>
@@ -288,6 +293,7 @@
 
     <script>
         const STORAGE_KEY = 'helios-pilot-submissions';
+        const MEETINGS_LINK_KEY = 'helios-pilot-meetings-link';
 
         function getSubmissions() {
             try {
@@ -371,9 +377,22 @@
             renderTable();
 
             document.getElementById('successMessage').style.display = 'block';
-            document.getElementById('calendlyLink').style.display = 'inline-block';
+            const meetingsLink = document.getElementById('meetingsLink').value.trim();
+            if (meetingsLink) localStorage.setItem(MEETINGS_LINK_KEY, meetingsLink);
+            const calendlyEl = document.getElementById('calendlyLink');
+            if (meetingsLink) {
+                calendlyEl.href = meetingsLink;
+                calendlyEl.style.display = 'inline-block';
+            } else {
+                calendlyEl.style.display = 'none';
+            }
             this.reset();
+            var saved = localStorage.getItem(MEETINGS_LINK_KEY);
+            if (saved) document.getElementById('meetingsLink').value = saved;
         });
+
+        var savedLink = localStorage.getItem(MEETINGS_LINK_KEY);
+        if (savedLink) document.getElementById('meetingsLink').value = savedLink;
 
         updateStats();
         renderTable();
